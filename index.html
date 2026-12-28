@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Mein Journal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Tagebuch im Browser: Einträge und Fotos bleiben auf deinem Gerät.">
+<meta name="theme-color" content="#2342b8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<style>
+@font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Literata";font-weight:200 900;font-display:swap;src:url(fonts/literata-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Literata";font-weight:200 900;font-display:swap;src:url(fonts/literata-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Young Serif";font-weight:400;font-display:swap;src:url(fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Young Serif";font-weight:400;font-display:swap;src:url(fonts/young-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+#tip{border:1px solid var(--line);border-radius:10px;margin-top:16px;padding:12px 16px 2px;font-size:15px}
+#tip p{margin:0}#tip div{display:flex;gap:20px;flex-wrap:wrap}#tip button{min-height:44px;font-weight:600;text-decoration:underline;color:var(--link)}
+:root{color-scheme:light dark;--cover:light-dark(#2342b8,#16265f);--deep:light-dark(#1a3396,#0f1b47);--on:#fff;--soft:#d3dcff;--page:light-dark(#fff,#15161d);--ink:light-dark(#161a2b,#eceef6);--mute:light-dark(#5a6078,#a4a9bd);--line:light-dark(#d9dce8,#343748);--rib:light-dark(#f4492d,#ff6a4d);--link:light-dark(#2342b8,#a9bbff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:grid;grid-template-columns:clamp(272px,34vw,372px) minmax(0,1fr);overflow:hidden}
+button,input,textarea,summary{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--rib);outline-offset:2px}
+.cover :focus-visible{outline-color:#fff}
+.cover{background:var(--cover);color:var(--on);overflow-y:auto;padding:22px 18px;box-shadow:inset -14px 0 0 var(--deep);padding-right:32px;scrollbar-width:thin;scrollbar-color:var(--soft) transparent}
+h1{font:400 32px/1.05 "Young Serif",Georgia,serif;margin:0 0 16px}
+.new{display:block;width:100%;min-height:48px;border-radius:8px;background:#fff;color:#1a3396;font-weight:700}
+.mon{display:flex;align-items:center;justify-content:space-between;margin:18px 0 4px;font-weight:700}
+.mon button{width:44px;height:44px;font-size:24px;line-height:1;border-radius:8px}
+.mon button:hover,.item:hover{background:var(--deep)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.cal span{font-size:13px;color:var(--soft)}
+.cal button{height:36px;border-radius:7px;font-size:14px}
+.cal button:hover{box-shadow:inset 0 0 0 1px var(--soft)}
+.cal .has{background:#fff;color:#161a2b;font-weight:700}
+.cal .m5{background:#ffd54a}.cal .m4{background:#ffb37a}.cal .m3{background:#f5cfe0}.cal .m2{background:#a9c8ff}.cal .m1{background:#8fa0e0}
+.cal .today{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}
+.cal .sel{box-shadow:0 0 0 2px var(--cover),0 0 0 4px #fff}
+#q{width:100%;height:46px;margin:18px 0 8px;padding:0 14px;border:0;border-radius:8px;background:var(--deep);color:#fff}
+#q::placeholder{color:var(--soft)}
+#tags{display:flex;flex-wrap:wrap;gap:0 14px}
+#tags button{min-height:44px;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+#tags button:hover{color:#fff;text-decoration:underline}
+h2{font:600 14px/1.3 Figtree,sans-serif;color:var(--soft);margin:16px 0 4px}
+.item{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;width:calc(100% + 16px);margin-left:-8px;padding:9px 8px;border-radius:8px;text-align:left;align-items:start}
+.item b{font:400 24px/1.3 "Young Serif",Georgia,serif;text-align:center}
+.item b small{display:block;font:400 13px/1.3 Figtree,sans-serif;color:var(--soft)}
+.item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item span+span{font-size:14px;color:var(--soft)}
+.item strong{font-weight:600}
+.item.sel{background:var(--deep)}
+.hint{color:var(--soft);font-size:15px;margin:14px 0}
+.more{min-height:44px;text-decoration:underline}
+details{margin-top:22px;border-top:1px solid #ffffff40;padding-top:6px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600}
+summary::before{content:"+";width:20px;font-size:20px}details[open] summary::before{content:"–"}
+details button{display:block;min-height:44px;text-decoration:underline;text-align:left}
+details p{font-size:14px;color:var(--soft);margin:6px 0 10px}
+.page{overflow-y:auto;position:relative;padding:0 clamp(18px,5vw,72px) 40px}
+.in{max-width:680px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.rib{position:relative;background:var(--rib);color:#1c0803;width:86px;padding:12px 6px 30px;text-align:center;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 16px),0 100%);cursor:pointer}
+.rib b{display:block;font:400 40px/1.35 "Young Serif",Georgia,serif}
+.rib span{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.rib input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.rib:focus-within{box-shadow:inset 0 0 0 3px var(--ink)}
+.meta{flex:1 1 200px;padding-top:18px}
+.meta p{margin:0}
+#day{font-weight:600;margin-right:6px}
+#time{border:0;background:none;padding:0 4px 0 0;min-height:44px;margin:-10px 0;font-weight:600;border-radius:6px}
+#stat{font-size:14px;color:var(--mute)}
+#stat.bad{color:var(--rib);font-weight:600}
+.act{padding-top:10px;display:flex;gap:16px}
+.act button{min-height:44px;color:var(--mute)}.act button:hover{color:var(--ink);text-decoration:underline}
+#back{display:none}
+#title{width:100%;border:0;background:none;padding:0;margin:26px 0 10px;font:400 clamp(28px,4.2vw,40px)/1.2 "Young Serif",Georgia,serif;outline:0}
+#text{width:100%;flex:1 0 auto;min-height:220px;border:0;background:none;padding:0;resize:none;overflow:hidden;font:400 18px/1.7 Literata,Georgia,serif;outline:0}
+#title::placeholder,#text::placeholder{color:var(--mute);opacity:1}
+.foot{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;display:grid;gap:14px}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.moods button{width:64px;min-height:66px;font-size:13px;line-height:1.2;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px}
+.moods svg{width:40px;height:40px;border-radius:50%;opacity:.6}
+.moods button:hover svg{opacity:1}
+.moods [aria-pressed=true]{color:var(--ink);font-weight:700}
+.moods [aria-pressed=true] svg{opacity:1;box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--ink)}
+.moods path,.moods circle.e{stroke:#161a2b;fill:none;stroke-width:2.4;stroke-linecap:round}.moods circle.e{fill:#161a2b;stroke:none}
+label.t{font-weight:600;display:grid;gap:4px}
+#tagin{height:46px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px;font-weight:400;width:100%}
+.ask{background:light-dark(#e6ebff,#1c264f);border-radius:12px;padding:16px 20px 8px;margin-top:22px}
+.ask small{font-size:14px;font-weight:600;color:var(--link)}
+.ask p{font:400 23px/1.3 "Young Serif",Georgia,serif;margin:4px 0 6px;overflow-wrap:anywhere}
+.ask div{display:flex;flex-wrap:wrap;gap:0 20px}
+.ask button{min-height:44px;text-decoration:underline;color:var(--link)}.ask #answer{font-weight:700}
+.ask button:disabled{opacity:.6;cursor:default}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,45%),1fr));gap:8px}
+#pics button{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--line);font-size:14px;color:var(--mute)}
+#pics img{width:100%;height:100%;object-fit:cover;display:block}
+#addp{min-height:46px;border:1px solid var(--line);border-radius:8px;padding:0 16px;font-weight:600;justify-self:start}
+#addp:hover{border-color:var(--ink)}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#0c0d12;color:#fff}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog img{width:100%;height:100%;object-fit:contain}
+dialog div{display:flex;justify-content:space-between;padding:4px 16px;align-items:center}
+dialog button{min-height:48px;min-width:48px}dialog :focus-visible{outline-color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#161a2b;color:#fff;border:1px solid #ffffff40;border-radius:10px;padding:6px 18px;display:flex;gap:16px;align-items:center;min-height:52px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+#toast button{min-height:44px;font-weight:700;text-decoration:underline}
+@media(max-width:659px){
+body{display:block}.cover,.page{height:100%}
+.cover{padding:20px 16px;box-shadow:none}
+body.write .cover,body:not(.write) .page{display:none}
+#back{display:block}.cal button{height:44px}
+.top{flex-wrap:nowrap}.act{flex-direction:column;gap:0;align-items:flex-end}.meta{flex:1 1 0}
+.moods{justify-content:space-between}.moods button{width:58px}
+}
+</style></head><body class="write">
+<aside class="cover" aria-label="Alle Einträge">
+<h1>Mein Journal</h1>
+<button class="new" id="new">Neuer Eintrag</button>
+<div class="mon"><button id="prev" aria-label="Voriger Monat">‹</button><span id="mname" aria-live="polite"></span><button id="next" aria-label="Nächster Monat">›</button></div>
+<div class="cal" id="cal"></div>
+<input id="q" type="search" placeholder="Einträge durchsuchen" aria-label="Einträge durchsuchen" autocomplete="off">
+<div id="tags"></div>
+<div id="list"><p class="hint">Einträge werden geladen …</p></div>
+<details><summary>Sichern und einlesen</summary>
+<button id="xjson" hidden>Sicherung speichern (JSON)</button>
+<button id="xmd" hidden>Als lesbaren Text speichern (Markdown)</button>
+<button id="imp">Sicherung einlesen</button><input id="file" type="file" accept=".json,application/json" hidden>
+<p id="bk"></p><p>Texte und Fotos liegen nur in diesem Browser auf diesem Gerät. Sie werden nicht verschickt und nicht abgeglichen. Löschst du die Browserdaten, sind sie weg. Mit der Sicherung kannst du sie wiederherstellen oder auf ein anderes Gerät mitnehmen. Die Datei ist nicht verschlüsselt.</p></details>
+</aside>
+<main class="page"><div class="in">
+<div class="top">
+<label class="rib"><b id="rd"></b><span id="rm"></span><input id="date" type="date" aria-label="Datum des Eintrags"></label>
+<div class="meta"><p><span id="day"></span> <input id="time" type="time" aria-label="Uhrzeit des Eintrags" hidden></p><p id="stat" role="status"></p></div>
+<div class="act"><button id="back">Alle Einträge</button><button id="del" hidden>Löschen</button></div>
+</div>
+<section id="tip" hidden><p></p><div><button id="tipdo">Jetzt sichern</button><button id="tipno">Später</button></div></section>
+<section class="ask" id="ask" aria-label="Frage" hidden><small id="qh">Frage des Tages</small><p id="qt" aria-live="polite"></p><div><button id="answer">Darauf antworten</button><button id="other">Andere Frage</button><button id="unq">Frage entfernen</button></div></section>
+<input id="title" placeholder="Titel (optional)" aria-label="Titel" maxlength="300" autocomplete="off">
+<textarea id="text" placeholder="Was ist heute passiert?" aria-label="Eintrag" maxlength="75000"></textarea>
+<div class="foot"><div id="pics" hidden></div><button id="addp" hidden>Fotos hinzufügen</button><input id="pfile" type="file" accept="image/*" multiple hidden>
+<div class="moods" id="moods" role="group" aria-label="Stimmung"></div>
+<label class="t">Schlagwörter<input id="tagin" placeholder="z. B. Familie, Reise" maxlength="300" autocomplete="off"></label></div>
+</div></main>
+<dialog id="box" aria-label="Foto"><div><span id="bn"></span><button id="bx">Schließen</button></div><img id="bi" alt=""><div><button id="bp" aria-label="Voriges Foto">‹ Zurück</button><button id="bd">Foto entfernen</button><button id="bf" aria-label="Nächstes Foto">Weiter ›</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>ymd(new Date());
+const D=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},fmt=(s,o)=>D(s).toLocaleDateString('de-DE',o);
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&ymd(D(s))===s;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const MOOD=[[5,'Sehr gut','#ffd54a','M12 23q8 10 16 0'],[4,'Gut','#ffb37a','M13 25q7 5 14 0'],[3,'Okay','#f5cfe0','M13 26h14'],[2,'Schlecht','#a9c8ff','M13 28q7-5 14 0'],[1,'Sehr schlecht','#8fa0e0','M12 30q8-10 16 0']];
+$('moods').innerHTML=MOOD.map(([n,l,c,p])=>`<button data-m="${n}" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${c}"/><circle class="e" cx="14" cy="16" r="2.2"/><circle class="e" cx="26" cy="16" r="2.2"/><path d="${p}"/></svg>${l}</button>`).join('');
+
+let entries=new Map(),col=null,me=null,loaded=false,sure=false,dead=false,dirty=false,timer=0,limit=150,month=today().slice(0,7);
+let cur,mine=new Set(),acked=new Map(),queue=new Map(),busy=false,wait=0,problem='',downloads=null;
+const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes()),okTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+/* Entries from before the time field: use the moment of writing, if it was written on its own day */
+const timeOf=(d)=>{if(typeof d.time==='string')return okTime(d.time)?d.time:'';const c=new Date(d.created||NaN);return isNaN(c)||ymd(c)!==d.date?'':hm(c)};
+const stamp=c=>{if(!c.created&&!c.time&&c.date===today())c.time=hm(new Date())};
+const blank=(date)=>({id:uid(),date:date||today(),auto:!date,time:'',title:'',text:'',mood:0,tags:[],photos:[],question:'',created:'',rev:''});
+const empty=c=>!c.title.trim()&&!c.text.trim()&&!c.mood&&!c.tags.length&&!c.photos.length;
+const clean=(id,d)=>({id,date:okDate(d.date)?d.date:today(),time:timeOf(d),title:String(d.title||''),text:String(d.text||''),mood:[1,2,3,4,5].includes(d.mood)?d.mood:0,tags:Array.isArray(d.tags)?d.tags.map(String):[],photos:Array.isArray(d.photos)?d.photos.filter(x=>typeof x==='string'&&/^[\w-]{1,80}$/.test(x)):[],question:String(d.question||''),created:String(d.created||''),updated:String(d.updated||''),rev:String(d.rev||'')});
+const body=c=>({date:c.date,time:c.time,title:c.title,text:c.text,mood:c.mood,tags:c.tags,photos:c.photos,question:c.question,created:c.created,updated:c.updated,rev:c.rev});
+const sorted=()=>[...entries.values()].sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||'')||b.created.localeCompare(a.created));
+
+/* Unsaved text is mirrored in this browser until the store confirms it */
+const key=id=>'journal:'+me+':'+id;
+const keep=(id,b)=>{if(me)try{localStorage.setItem(key(id),JSON.stringify({b,base:acked.get(id)||''}))}catch{}};
+const drop=id=>{try{localStorage.removeItem(key(id))}catch{}};
+
+function status(){
+  const s=$('stat');s.classList.toggle('bad',!!problem||dead);
+  s.textContent=dead?'Dieser Browser lässt kein Speichern zu. Öffne die Seite in einem normalen, nicht privaten Fenster.':problem||(dirty||queue.size?'Speichert …':entries.has(cur.id)?'Gespeichert':!loaded?'Wird geladen …':'Speichert automatisch, sobald du schreibst');
+}
+function put(id,b){queue.delete(id);queue.set(id,b);b?keep(id,b):drop(id);b?entries.set(id,clean(id,b)):entries.delete(id);run()}
+async function run(){
+  if(busy||!col||!queue.size){status();return}
+  busy=true;clearTimeout(wait);status();
+  const[id,b]=queue.entries().next().value;
+  const slow=setTimeout(()=>{problem='Noch nicht gespeichert.';status()},10000);
+  try{
+    await(b?col.doc(id).set(b):col.doc(id).delete());
+    if(b)acked.set(id,b.rev);else acked.delete(id);
+    if(queue.get(id)===b){queue.delete(id);if(b)drop(id)}
+    problem='';busy=false;clearTimeout(slow);run();
+  }catch(e){
+    clearTimeout(slow);busy=false;
+    const c=e&&e.code;
+    problem=c==='quota_exceeded'?'Nicht gespeichert: Der Speicher dieses Browsers ist voll.':c==='invalid_argument'?'Nicht gespeichert: Der Eintrag wurde abgelehnt.':'Nicht gespeichert. Neuer Versuch läuft gleich.';
+    if(queue.get(id)===b){queue.delete(id);queue.set(id,b)}
+    status();wait=setTimeout(run,c==='quota_exceeded'||c==='invalid_argument'?60000:6000);
+  }
+}
+function flush(){
+  clearTimeout(timer);if(!dirty)return;
+  if(!me)return; /* stays dirty until connected */
+  dirty=false;
+  if(empty(cur)&&!entries.has(cur.id)){status();return}
+  const n=new Date().toISOString();stamp(cur);cur.created=cur.created||n;cur.updated=n;cur.rev=uid();mine.add(cur.rev);
+  put(cur.id,body(cur));side();clock();$('del').hidden=false;
+}
+function edit(){
+  if(cur.auto&&!cur.created){const t=today();if(cur.date!==t){cur.date=t;head()}cur.auto=false}
+  dirty=true;status();clearTimeout(timer);timer=setTimeout(flush,800);
+}
+
+function clock(){const t=$('time');t.hidden=!cur.time&&!entries.has(cur.id);if(document.activeElement!==t&&t.value!==cur.time)t.value=cur.time}
+function head(){
+  clock();
+  $('rd').textContent=D(cur.date).getDate();$('rm').textContent=fmt(cur.date,{month:'short',year:'numeric'});
+  $('day').textContent=(cur.date===today()?'Heute, ':'')+fmt(cur.date,{weekday:'long'});$('date').value=cur.date;
+  $('text').placeholder=cur.question?'Deine Gedanken dazu …':cur.date===today()?'Was ist heute passiert?':'Was ist an diesem Tag passiert?';
+}
+function grow(){const t=$('text'),p=document.querySelector('.page'),y=p.scrollTop;t.style.height='0';t.style.height=t.scrollHeight+'px';p.scrollTop=y}
+function moods(){for(const b of $('moods').children)b.setAttribute('aria-pressed',+b.dataset.m===cur.mood)}
+function fill(){
+  head();for(const[i,v]of[['title',cur.title],['text',cur.text],['tagin',cur.tags.join(', ')]])if($(i).value!==v)$(i).value=v;
+  moods();pics();ask();grow();$('del').hidden=!entries.has(cur.id);status();
+}
+function open(c,write=true){
+  flush();cur={...c,tags:[...c.tags],photos:[...c.photos]};month=cur.date.slice(0,7);if(write)document.body.classList.add('write');
+  fill();side();document.querySelector('.page').scrollTop=0;
+}
+function leave(){if(dirty&&!me){toast('Bitte warte kurz, der Eintrag ist noch nicht gespeichert.');return false}return true}
+
+function side(){cal();list();ask()}
+function cal(){
+  const[y,m]=month.split('-').map(Number),f=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),by={};
+  for(const e of sorted())(by[e.date]=by[e.date]||[]).push(e);
+  $('mname').textContent=f.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<span>${d}</span>`).join('');
+  for(let i=1;i<=n;i++){
+    const d=month+'-'+p2(i),es=by[d],md=es&&(es.find(e=>e.mood)||{}).mood,c=[es&&'has',md&&'m'+md,d===today()&&'today',d===cur.date&&'sel'].filter(Boolean).join(' ');
+    const lab=fmt(d,{day:'numeric',month:'long'})+(es?', '+(es.length>1?es.length+' Einträge':'1 Eintrag')+(md?', '+MOOD.find(x=>x[0]===md)[1]:''):', kein Eintrag');
+    h+=`<button class="${c}" data-d="${d}" aria-label="${lab}"${i===1?` style="grid-column:${(f.getDay()+6)%7+1}"`:''}>${i}</button>`;
+  }
+  const a=document.activeElement?.dataset?.d;$('cal').innerHTML=h;if(a)$('cal').querySelector(`[data-d="${a}"]`)?.focus();
+}
+function list(){
+  const all=sorted(),q=$('q').value.trim().toLowerCase(),cnt={};
+  for(const e of all)for(const t of e.tags)cnt[t]=(cnt[t]||0)+1;
+  $('tags').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([t])=>`<button data-t="${esc(t)}">#${esc(t)}</button>`).join('');
+  const hit=all.filter(e=>!q||(q[0]==='#'?e.tags.some(t=>t.toLowerCase().includes(q.slice(1))):[e.title,e.question,e.text,e.tags.join(' '),fmt(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})].join(' ').toLowerCase().includes(q)));
+  let h='',g='';
+  for(const e of hit.slice(0,limit)){
+    const mo=fmt(e.date,{month:'long',year:'numeric'});if(mo!==g)h+=`<h2>${g=mo}</h2>`;
+    const lines=e.text.trim().split(/\n+/),t=e.title.trim()||lines[0].slice(0,120)||e.question||(e.photos.length?'Fotos':'Ohne Text');
+    let s=(e.title.trim()?lines.join(' '):lines.slice(1).join(' '));
+    if(q&&q[0]!=='#'){const i=s.toLowerCase().indexOf(q);if(i>20)s='… '+s.slice(i-14)}
+    h+=`<button class="item${e.id===cur.id?' sel':''}" data-id="${esc(e.id)}"><b>${D(e.date).getDate()}<small>${fmt(e.date,{weekday:'short'})}</small></b><div><span><strong>${esc(t)}</strong></span><span>${[e.time&&e.time+' Uhr',esc(s.slice(0,140))||(e.photos.length?e.photos.length+(e.photos.length>1?' Fotos':' Foto'):'')||e.tags.map(x=>'#'+esc(x)).join(' ')].filter(Boolean).join(' · ')||'&nbsp;'}</span></div></button>`;
+  }
+  if(hit.length>limit)h+=`<button class="more" id="more">Weitere ${hit.length-limit} anzeigen</button>`;
+  if(!hit.length)h=`<p class="hint">${!loaded?(dead?'Einträge sind hier nicht erreichbar.':'Einträge werden geladen …'):q?'Nichts gefunden.':'Noch keine Einträge. Schreib einfach los, dein erster erscheint dann hier.'}</p>`;
+  const a=document.activeElement?.dataset?.id;$('list').innerHTML=h;if(a)[...$('list').querySelectorAll('.item')].find(x=>x.dataset.id===a)?.focus();
+}
+let tt=0;
+function toast(m,undo){
+  const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};
+  t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?10000:5000);
+}
+
+$('title').oninput=e=>{cur.title=e.target.value;edit()};
+$('text').oninput=e=>{cur.text=e.target.value;grow();edit();if(cur.text.length>=75000)toast('Dieser Eintrag ist voll. Schreib in einem neuen weiter.')};
+$('tagin').oninput=e=>{cur.tags=[...new Set(e.target.value.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean))];edit()};
+$('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('text').focus()}};
+$('date').onchange=e=>{const v=e.target.value;if(!okDate(v)){head();return}cur.date=v;cur.auto=false;month=v.slice(0,7);head();cal();if(!empty(cur))edit()};
+$('time').onchange=e=>{cur.time=e.target.value;edit()};$('time').onblur=clock;
+$('date').onclick=e=>{try{e.target.showPicker()}catch{}};
+$('moods').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.mood=cur.mood===+b.dataset.m?0:+b.dataset.m;moods();edit()};
+$('new').onclick=()=>{if(!leave())return;open(blank());$('text').focus()};
+$('back').onclick=()=>{flush();document.body.classList.remove('write');side()};
+$('del').onclick=()=>{
+  flush();const old=entries.get(cur.id);if(!old)return;
+  put(old.id,null);trash(old.photos);open(blank(),false);
+  toast('Eintrag gelöscht',()=>{const r={...old,rev:uid()};mine.add(r.rev);put(r.id,body(r));if(leave())open(r)});
+};
+const step=n=>{const[y,m]=month.split('-').map(Number);month=ymd(new Date(y,m-1+n,1)).slice(0,7);cal()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('cal').onclick=e=>{const d=e.target.dataset.d;if(!d||!leave())return;flush();const es=sorted().filter(x=>x.date===d);
+  if(es.length>1){const i=es.findIndex(x=>x.id===cur.id);open(es[(i+1)%es.length])}else open(es[0]||blank(d===today()?'':d))};
+$('list').onclick=e=>{if(e.target.id==='more'){limit+=150;list();return}const b=e.target.closest('.item');if(b&&leave()){flush();const x=entries.get(b.dataset.id);if(x)open(x)}};
+$('q').oninput=()=>{limit=150;list()};
+$('tags').onclick=e=>{if(e.target.dataset.t){$('q').value='#'+e.target.dataset.t;limit=150;list()}};
+addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();return}dayQ();if(cur.auto&&empty(cur)&&cur.date!==today()){cur.date=today();head();cal()}});
+new ResizeObserver(grow).observe(document.querySelector('.in'));
+document.fonts?.ready.then(grow);
+
+let lost=0;
+const dataUrl=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});
+const save=async(name,data)=>{
+  flush();lost=0;if(!entries.size){toast('Noch keine Einträge zum Sichern.');return}
+  if(!sure){toast('Es sind noch nicht alle Einträge geladen. Versuch es gleich noch einmal.');return}
+  try{await downloads.save({filename:name+today()+(name.includes('text')?'.md':'.json'),data:await data()});if(!name.includes('text')){ls('journal-backup',Date.now());tip()}toast(entries.size===1?'1 Eintrag gesichert.':entries.size+' Einträge gesichert.');if(lost)toast('Gesichert, aber '+lost+' Foto(s) fehlen in der Datei.')}
+  catch(e){if(e?.code!=='declined')toast('Die Datei konnte nicht gespeichert werden.')}
+};
+$('xjson').onclick=()=>save('journal-sicherung-',async()=>{
+  const all=sorted(),ids=[...new Set(all.flatMap(e=>e.photos))],parts=['{"app":"journal","version":2,"entries":',JSON.stringify(all.map(e=>({id:e.id,...body(e)}))),',"files":{'];
+  let n=0,miss=0;if(ids.length)toast('Fotos werden gesammelt …');
+  for(const id of ids){
+    try{const q=await assets.get(id);if(!q)throw 0;const u=await dataUrl(q);parts.push((n++?',':'')+JSON.stringify(id)+':'+JSON.stringify(u))}catch{miss++}
+  }
+  parts.push('}}');if(miss)lost=miss;return new Blob(parts,{type:'application/json'});
+});
+$('xmd').onclick=()=>save('journal-text-',()=>sorted().reverse().map(e=>`## ${fmt(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${e.time?', '+e.time+' Uhr':''}${e.title?': '+e.title:''}\n\n${e.mood?'Stimmung: '+MOOD.find(x=>x[0]===e.mood)[1]+'\n\n':''}${e.question?'> '+e.question+'\n\n':''}${e.text}\n${e.photos.length?'\n('+e.photos.length+' Foto(s), nur in der JSON-Sicherung)\n':''}${e.tags.length?'\n'+e.tags.map(t=>'#'+t).join(' ')+'\n':''}`).join('\n'));
+$('imp').onclick=()=>{if(!sure){toast('Einlesen geht erst, wenn alle Einträge geladen sind.');return}$('file').click()};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let a,files={};try{const j=JSON.parse(await f.text());a=j.entries;files=j.files||{};if(!Array.isArray(a))throw 0}catch{toast('Das ist keine Sicherung aus diesem Journal.');return}
+  let n=0,dup=0,bad=0,gone=0;const map={};if(Object.keys(files).length)toast('Wird eingelesen …');
+  for(const x of a){
+    if(!x||!okDate(x.date)||String(x.text||'').length>75000||String(x.title||'').length>300){bad++;continue}
+    const id=/^[\w-]{1,80}$/.test(x.id)?x.id:uid();if(entries.has(id)){dup++;continue}
+    const r={...clean(id,x),rev:uid()},ph=[];
+    for(const o of r.photos){
+      if(!(o in map))map[o]=await(async()=>{
+        try{if(await assets.get(o))return o}catch{}
+        try{const m=/^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(files[o]);return(await assets.upload(new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]}),o)).id}catch{return''}
+      })();
+      if(map[o])ph.push(map[o]);else gone++;
+    }
+    r.photos=ph;mine.add(r.rev);put(id,body(r));n++;
+  }
+  side();toast(`${n} eingelesen${dup?`, ${dup} schon vorhanden`:''}${bad?`, ${bad} nicht lesbar`:''}${gone?`, ${gone} Foto(s) fehlen`:''}.`);
+};
+
+/* Photos live in their own store, the entry keeps only their ids */
+let assets=null,up=0,bin=[],at=0;
+const binKey=()=>'journal-trash:'+me,binSave=()=>{try{localStorage.setItem(binKey(),JSON.stringify(bin))}catch{}};
+function trash(ids){if(!ids.length)return;for(const id of ids)bin.push({id,t:Date.now()});binSave();setTimeout(purge,16000)}
+async function purge(){
+  if(!assets||!sure||dirty||queue.size||busy){if(bin.length)setTimeout(purge,16000);return}
+  for(const x of[...bin]){
+    if(Date.now()-x.t<15000)continue;
+    const used=[...entries.values(),cur].some(e=>e.photos.includes(x.id));
+    try{if(!used)await assets.delete(x.id);bin=bin.filter(y=>y!==x);binSave()}catch{return}
+  }
+}
+const urls=new Map();
+async function photo(id){if(!urls.has(id)){const b=await assets?.get(id);if(!b)return'';if(!urls.has(id))urls.set(id,URL.createObjectURL(b))}return urls.get(id)}
+function pics(){
+  const p=$('pics');p.hidden=!cur.photos.length;
+  p.innerHTML=cur.photos.map((id,i)=>`<button data-i="${i}" aria-label="Foto ${i+1} ansehen"><img alt=""></button>`).join('');
+  p.querySelectorAll('img').forEach((g,i)=>{const no=()=>g.replaceWith('Foto nicht verfügbar');g.onerror=no;photo(cur.photos[i]).then(u=>u?g.src=u:no(),no)});
+}
+/* c may no longer be the open entry once an upload ends */
+function addPics(c,ids,start){
+  if(cur.id===c.id){if(start==null)cur.photos.push(...ids);else cur.photos.splice(start,0,...ids);pics();edit();flush();return}
+  const e=entries.get(c.id);
+  if(!e&&c.created){trash(ids);return}
+  const n=new Date().toISOString(),b={...(e||c)};b.photos=[...b.photos,...ids];stamp(b);b.created=b.created||n;b.updated=n;b.rev=uid();mine.add(b.rev);put(b.id,body(b));side();
+}
+async function shrink(f){
+  const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();
+  return new Promise((ok,no)=>c.toBlob(o=>o?ok(o):no({code:'decode'}),'image/jpeg',.85));
+}
+async function upload(fs){
+  fs=[...fs];if(!fs.length)return;if(!assets||!me){toast('Fotos lassen sich hier gerade nicht speichern.');return}
+  const c=cur;let err='';up+=fs.length;
+  const lab=()=>{$('addp').textContent=up?`${up} ${up>1?'Fotos werden':'Foto wird'} gespeichert …`:'Fotos hinzufügen'};lab();
+  for(const f of fs){
+    try{
+      let b;try{b=await shrink(f)}catch{throw{code:'decode'}}
+      addPics(c,[(await assets.upload(b)).id]);
+    }catch(e){err=e?.code==='decode'?`„${f.name}“ kann dieser Browser nicht lesen. Nimm JPG oder PNG.`:e?.code==='quota_exceeded'?'Foto nicht gespeichert: Der Speicher dieses Browsers ist voll.':'Ein Foto konnte nicht gespeichert werden. Versuch es noch einmal.'}
+    up--;lab();
+  }
+  if(err)toast(err);
+}
+$('addp').onclick=()=>$('pfile').click();
+$('pfile').onchange=e=>{const l=[...e.target.files];e.target.value='';upload(l)};
+const page=document.querySelector('.page'),isImg=l=>[...l].filter(f=>f.type.startsWith('image/'));
+page.ondragover=e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()};
+page.ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();upload(isImg(e.dataTransfer.files))}};
+page.onpaste=e=>{const l=isImg(e.clipboardData.files);if(l.length&&!e.clipboardData.getData('text/plain')){e.preventDefault();upload(l)}};
+function show(i){
+  const n=cur.photos.length;if(!n){$('box').close();return}
+  at=(i+n)%n;{const id=cur.photos[at];$('bi').removeAttribute('src');photo(id).then(u=>{if(u&&cur.photos[at]===id)$('bi').src=u})}$('bi').alt='Foto '+(at+1);$('bn').textContent=`Foto ${at+1} von ${n}`;$('bp').hidden=$('bf').hidden=n<2;
+}
+$('pics').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);$('box').showModal()}};
+$('bx').onclick=()=>$('box').close();$('bp').onclick=()=>show(at-1);$('bf').onclick=()=>show(at+1);
+$('box').onkeydown=e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)};
+$('bd').onclick=()=>{
+  const c=cur,i=at,[id]=cur.photos.splice(i,1);$('box').close();pics();edit();flush();trash([id]);
+  toast('Foto entfernt',()=>{bin=bin.filter(x=>x.id!==id);binSave();addPics(c,[id],i)});
+};
+
+/* Question of the day */
+const Q={
+ frei:['Was hat dich heute überrascht?','Wofür hast du dir heute Zeit genommen, und war es die richtige Sache?','Welche Entscheidung schiebst du gerade vor dir her?','Wann hast du dich zuletzt ganz wie du selbst gefühlt?','Was würdest du tun, wenn niemand davon erfahren würde?','Welche Gewohnheit tut dir gut, ohne dass du sie oft bemerkst?','Worüber hast du deine Meinung geändert?','Wem hast du lange nicht gesagt, was er oder sie dir bedeutet?','Was hast du in letzter Zeit über dich gelernt?','Was bedeutet für dich gerade „genug“?','Welchen Rat gibst du anderen, den du selbst nicht befolgst?','Was möchtest du nicht vergessen, obwohl es klein ist?','Welche Erwartung an dich stammt eigentlich von jemand anderem?','Was würde dein zehn Jahre älteres Ich dir heute sagen?','Wann hast du zuletzt etwas zum ersten Mal getan?','Welches Gespräch geht dir noch nach?','Woran merkst du, dass ein Tag gut war?','Was machst du, weil du es willst, und was nur, weil du es immer so machst?','Welcher Ort gibt dir Ruhe, und warum gerade dieser?','Was würdest du heute anders machen, wenn du den Tag noch einmal hättest?','Welche Grenze möchtest du klarer ziehen?','Was hat dich zuletzt zum Lachen gebracht?','Worauf bist du stolz, ohne es je laut gesagt zu haben?','Was darf gerade unfertig bleiben?'],
+ schwer:['Was hat dir heute, und sei es nur kurz, ein wenig Luft verschafft?','Was würdest du einer guten Freundin sagen, der es gerade so geht wie dir?','Was darfst du heute einfach sein lassen?','Wer oder was hat dir in einer schweren Zeit schon einmal geholfen?','Was brauchst du gerade am meisten: Ruhe, Nähe oder Veränderung?','Welche kleine Sache könntest du dir morgen leichter machen?'],
+ leicht:['Was trägt gerade dazu bei, dass es dir gut geht?','Was aus dieser guten Phase möchtest du bewahren?','Mit wem möchtest du deine gute Stimmung teilen?','Wozu hättest du gerade Mut, den du sonst nicht hast?'],
+ pause:['Was ist seit deinem letzten Eintrag passiert, das bleiben soll?','Was hat sich verändert, seit du zuletzt geschrieben hast?'],
+ montag:['Was soll diese Woche wichtiger sein als deine To-do-Liste?','Worauf freust du dich diese Woche, und wenn auf nichts: was könntest du ändern?'],
+ freitag:['Was aus dieser Woche darfst du jetzt hinter dir lassen?','Welcher Moment dieser Woche verdient einen zweiten Blick?'],
+ sonntag:['Was hat dir diese Woche Kraft gegeben, und was hat sie dir genommen?','Wie sähe ein Sonntag aus, der dir wirklich guttut?'],
+ ende:['Was hat diesen Monat geprägt?','Was nimmst du aus diesem Monat mit, und was lässt du hier?'],
+ jahr:['Welcher Moment aus diesem Jahr soll in zehn Jahren noch da sein?','Was hast du dieses Jahr geschafft, das du dir im Januar nicht zugetraut hättest?','Was möchtest du nicht ins neue Jahr mitnehmen?','Wer hat dein Jahr besser gemacht?'],
+ neu:['Was soll in diesem Jahr einfach so bleiben, wie es ist?','Welches Gefühl wünschst du dir öfter in diesem Jahr?'],
+ fruehling:['Was fängt gerade neu an in deinem Leben?','Wofür möchtest du jetzt Platz schaffen?'],
+ sommer:['Wann hast du dich diesen Sommer frei gefühlt?','Welche Erinnerung an einen früheren Sommer ist noch ganz lebendig?'],
+ herbst:['Was darfst du loslassen, so wie die Bäume ihre Blätter?','Was hast du dieses Jahr geerntet, das du gesät hast?'],
+ winter:['Was wärmt dich gerade, im wörtlichen oder übertragenen Sinn?','Wobei kommst du in dieser dunklen Zeit zur Ruhe?']
+};
+let q={date:'',text:'',recent:[]},qref=null,qok=false,chain=Promise.resolve();
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)},recentE=n=>sorted().filter(e=>e.date>=ago(n)&&e.date<=today());
+function pick(){
+  const d=new Date(),m=d.getMonth(),t=d.getDate(),w=d.getDay(),last=new Date(d.getFullYear(),m+1,0).getDate(),fit=[];
+  const add=(...k)=>k.forEach(x=>fit.push(...Q[x]));
+  if(m===11&&t>=20)add('jahr');else if(m===0&&t<=10)add('neu');else{if(last-t<2)add('ende');add(['winter','winter','fruehling','fruehling','fruehling','sommer','sommer','sommer','herbst','herbst','herbst','winter'][m])}
+  if(w===1)add('montag');if(w===5)add('freitag');if(w===0)add('sonntag');
+  const all=sorted().filter(e=>e.date<=today()),md=recentE(7).map(e=>e.mood).filter(Boolean),avg=md.reduce((a,b)=>a+b,0)/md.length;
+  if(all.length&&all[0].date<ago(5))add('pause','pause');
+  const cnt={};for(const e of recentE(14))for(const x of e.tags)cnt[x]=(cnt[x]||0)+1;
+  for(const[x,n]of Object.entries(cnt))if(n>=3)fit.push(`„${x}“ taucht bei dir zuletzt öfter auf. Was beschäftigt dich daran gerade am meisten?`);
+  if(md.length>=2&&avg>=4)add('leicht','leicht');
+  const low=md.length>=2&&avg<=2.4,fresh=a=>a.filter(x=>!q.recent.includes(x)&&x!==q.text);
+  const pool=[low?Q.schwer:Math.random()<.7?fit:Q.frei,Q.frei,low?Q.schwer:Q.frei].map(fresh).find(a=>a.length)||Q.frei.filter(x=>x!==q.text);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function saveQ(){const b={...q,recent:[...q.recent]};chain=chain.then(()=>qref.set(b)).catch(()=>{})}
+function newQ(){q={recent:[...q.recent,q.text].filter(Boolean).slice(-40),date:today(),text:pick()};ask();saveQ()}
+function dayQ(){if(qok&&sure&&q.date!==today())newQ()}
+function ask(){
+  const own=cur.question,done=[...entries.values()].some(e=>e.question&&e.question===q.text&&e.date===today());
+  $('ask').hidden=!own&&!(cur.date===today()&&!done&&q.date===today());
+  $('qh').textContent=own?'Deine Frage':'Frage des Tages';
+  const t=own||q.text;if($('qt').textContent!==t)$('qt').textContent=t;
+  $('answer').hidden=$('other').hidden=!!own;$('unq').hidden=!own;
+}
+$('answer').onclick=()=>{
+  if(cur.text.trim()){if(!leave())return;open(blank())}
+  cur.question=q.text;head();ask();if(!empty(cur))edit();$('text').focus();
+};
+$('other').onclick=newQ;
+$('unq').onclick=()=>{cur.question='';head();ask();if(!empty(cur)||entries.has(cur.id))edit()};
+function startQ(db){
+  qref=db.setting('frage');
+  qref.onSnapshot(s=>{
+    const d=s.data();
+    if(d)q={date:String(d.date||''),text:String(d.text||''),recent:Array.isArray(d.recent)?d.recent.map(String):[]};
+    ask();
+    if(!qok){qok=true;dayQ()}
+  },()=>{});
+}
+function recover(){
+  let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith('journal:'+me+':'))}catch{}
+  let n=0;
+  for(const k of ks){
+    const id=k.slice(('journal:'+me+':').length);if(queue.has(id))continue;
+    try{
+      const{b,base}=JSON.parse(localStorage.getItem(k)),r=entries.get(id);
+      if(r&&r.rev===b.rev){drop(id);continue}
+      mine.add(b.rev);n++;
+      if(r&&r.rev!==base){drop(id);put(uid(),b)}else put(id,b);
+    }catch{}
+  }
+  if(n)toast('Nicht gespeicherter Text wurde wiederhergestellt.');
+}
+function snap(s){
+  const had=entries.has(cur.id),first=!loaded,conf=!s.metadata.fromCache;loaded=true;
+  const next=new Map(s.docs.map(d=>[d.id,clean(d.id,d.data())]));
+  if(conf)for(const d of s.docs)if(!d.metadata.hasPendingWrites)acked.set(d.id,next.get(d.id).rev);
+  for(const[id,b]of queue){if(b&&id===cur.id)continue;b?next.set(id,clean(id,b)):next.delete(id)}
+  const r=next.get(cur.id),pend=dirty||queue.has(cur.id);
+  if(r&&r.rev!==cur.rev&&!mine.has(r.rev)&&r.rev!==cur.seen){
+    if(pend){ /* changed on another device while editing here: keep both */
+      queue.delete(cur.id);drop(cur.id);cur.id=uid();cur.created='';cur.seen='';dirty=true;clearTimeout(timer);timer=setTimeout(flush,300);
+      toast('In einem anderen Fenster geändert. Beide Fassungen bleiben als eigene Einträge erhalten.');
+    }else{cur={...r,tags:[...r.tags],photos:[...r.photos],seen:r.rev};entries=next;fill()}
+  }
+  if(queue.has(cur.id)&&queue.get(cur.id))next.set(cur.id,clean(cur.id,queue.get(cur.id)));
+  entries=next;
+  if(conf&&!sure){sure=true;recover();setTimeout(purge,3000);setTimeout(dayQ)}
+  if(had&&!entries.has(cur.id)&&!dirty){cur=blank();fill()}
+  if(!dirty&&empty(cur)&&cur.auto&&(first||conf)&&!snap.done){const t=sorted().find(e=>e.date===today());if(t){cur={...t,tags:[...t.tags],photos:[...t.photos]};fill()}}
+  if(conf)snap.done=true;
+  side();status();$('del').hidden=!entries.has(cur.id);
+}
+/* Reminders: iPhone users should install first, and everyone needs a backup now and then */
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const days=k=>{const t=+ls(k);return t?Math.floor((Date.now()-t)/864e5):Infinity};
+function tip(){
+  const b=days('journal-backup'),ios=(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&!navigator.standalone;
+  $('bk').textContent=b===Infinity?'Noch keine Sicherung auf diesem Gerät gespeichert.':b<1?'Letzte Sicherung: heute.':b===1?'Letzte Sicherung: gestern.':`Letzte Sicherung: vor ${b} Tagen.`;
+  const why=days('journal-later')<3?'':ios&&!entries.size?'ios':entries.size>=3&&b>=14?'backup':'';
+  $('tip').hidden=!why;$('tipdo').hidden=why==='ios';$('tipno').textContent=why==='ios'?'Verstanden':'Später';
+  if(why)$('tip').firstElementChild.textContent=why==='ios'?'Vor dem ersten Eintrag: Füge diese Seite über „Teilen“ zum Home-Bildschirm hinzu und schreibe dort. Sonst kann Safari deine Einträge löschen, wenn du länger nicht hier warst. Einträge aus Safari erscheinen dort nicht automatisch.':b===Infinity?'Deine Einträge liegen nur auf diesem Gerät und sind noch nicht gesichert.':`Deine letzte Sicherung ist ${b} Tage her. Die Einträge liegen nur auf diesem Gerät.`;
+}
+$('tipno').onclick=()=>{ls('journal-later',Date.now());$('tip').hidden=true};
+$('tipdo').onclick=()=>$('xjson').click();
+
+/* Storage: IndexedDB in this browser, kept in step between open windows */
+function openStore(){return new Promise((ok,no)=>{
+  const o=indexedDB.open('journal-app',1);
+  o.onupgradeneeded=()=>{for(const n of['entries','photos','settings'])o.result.createObjectStore(n)};
+  o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{
+    const db=o.result,subs=[];db.onversionchange=()=>db.close();
+    const fail=e=>({code:e?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'});
+    const tx=(n,mode,f)=>new Promise((y,x)=>{try{const t=db.transaction(n,mode),q=f(t.objectStore(n));t.oncomplete=()=>y(q&&q.result);t.onabort=t.onerror=()=>x(fail(t.error||q?.error))}catch(e){x(fail(e))}});
+    const wrap=(id,d)=>({id,metadata:{hasPendingWrites:false},data:()=>d});
+    const emit=async()=>{
+      try{const all=await new Promise((y,x)=>{const t=db.transaction('entries'),s=t.objectStore('entries'),k=s.getAllKeys(),v=s.getAll();t.oncomplete=()=>y(k.result.map((i,n)=>wrap(i,v.result[n])));t.onabort=()=>x(t.error)});
+      for(const f of subs)f({docs:all,metadata:{fromCache:false}})}catch{problem='Die Einträge lassen sich nicht lesen. Lade die Seite neu.';status()}
+    };
+    const ch='BroadcastChannel'in window?new BroadcastChannel('journal-app'):null;if(ch)ch.onmessage=emit;
+    const wrote=async()=>{ch?.postMessage(1);await emit()};
+    let asked=false;
+    ok({
+      entries:{
+        doc:id=>({
+          set:async d=>{await tx('entries','readwrite',s=>s.put(d,id));if(!asked){asked=true;navigator.storage?.persist?.().catch(()=>{})}await wrote()},
+          delete:async()=>{await tx('entries','readwrite',s=>s.delete(id));await wrote()}
+        }),
+        onSnapshot:f=>{subs.push(f);emit()}
+      },
+      photos:{
+        upload:async(b,id=uid())=>{const d={type:b.type,data:await b.arrayBuffer()};await tx('photos','readwrite',s=>s.put(d,id));return{id}},
+        get:async id=>{const d=await tx('photos','readonly',s=>s.get(id));return d?new Blob([d.data],{type:d.type}):null},
+        delete:id=>tx('photos','readwrite',s=>s.delete(id))
+      },
+      setting:k=>({
+        set:d=>tx('settings','readwrite',s=>s.put(d,k)),
+        onSnapshot:f=>tx('settings','readonly',s=>s.get(k)).then(d=>f({data:()=>d}),()=>f({data:()=>undefined}))
+      })
+    });
+  };
+})}
+function off(){dead=true;for(const i of['title','text','tagin'])$(i).readOnly=true;status();list()}
+async function start(){
+  cur=blank();fill();side();
+  const late=setTimeout(()=>{if(!sure){problem='Die Einträge lassen sich gerade nicht laden. Schließe andere Fenster mit dem Journal.';status()}},10000);
+  let db;try{db=await openStore()}catch{clearTimeout(late);off();return}
+  clearTimeout(late);me='local';assets=db.photos;col=db.entries;
+  downloads={save:async({filename,data})=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/plain'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }};
+  $('addp').hidden=$('xjson').hidden=$('xmd').hidden=false;
+  try{bin=JSON.parse(localStorage.getItem(binKey()))||[]}catch{}
+  startQ(db);
+  col.onSnapshot(s=>{if(!queue.size)problem='';snap(s);tip()});
+  if(dirty)flush();
+}
+setInterval(dayQ,60000);
+$('date').min='1900-01-01';
+start();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
